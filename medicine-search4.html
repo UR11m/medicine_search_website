@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>약 정보 검색</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: #F9FAFB;
+            min-height: 100vh;
+            padding: 0;
+            color: #191F28;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: white;
+            padding: 40px 0 30px 0;
+            border-bottom: 1px solid #F2F4F6;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #191F28;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #6B7684;
+            font-weight: 400;
+        }
+
+        .search-section {
+            background: white;
+            padding: 32px 0;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px 52px 16px 20px;
+            font-size: 1rem;
+            border: 1.5px solid #E5E8EB;
+            border-radius: 12px;
+            transition: all 0.2s;
+            background: #F9FAFB;
+            font-weight: 500;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3182F6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(49, 130, 246, 0.08);
+        }
+
+        input[type="text"]::placeholder {
+            color: #ADB5BD;
+            font-weight: 400;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.3rem;
+        }
+
+        .search-stats {
+            color: #8B95A1;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .popular-symptoms {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #F2F4F6;
+        }
+
+        .symptoms-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #4E5968;
+            margin-bottom: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        .symptom-btn {
+            background: #F9FAFB;
+            border: 1px solid #E5E8EB;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4E5968;
+            font-weight: 600;
+        }
+
+        .symptom-btn:hover {
+            background: #3182F6;
+            color: white;
+            border-color: #3182F6;
+            transform: translateY(-1px);
+        }
+
+        .results {
+            display: grid;
+            gap: 16px;
+            padding: 24px 0;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 32px 0;
+            padding: 20px;
+        }
+
+        .page-btn {
+            background: white;
+            color: #3182F6;
+            border: 1px solid #E5E8EB;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #F9FAFB;
+            border-color: #3182F6;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-btn.active {
+            background: #3182F6;
+            color: white;
+            border-color: #3182F6;
+        }
+
+        .page-info {
+            color: #6B7684;
+            font-size: 0.875rem;
+            padding: 0 16px;
+            font-weight: 600;
+        }
+
+        .medicine-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid #F2F4F6;
+            transition: all 0.2s;
+        }
+
+        .medicine-card:hover {
+            border-color: #E5E8EB;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .medicine-header {
+            border-bottom: 1px solid #F2F4F6;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .medicine-name {
+            font-size: 1.375rem;
+            color: #191F28;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .medicine-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.813rem;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            background: #F9FAFB;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #6B7684;
+            font-weight: 600;
+            border: 1px solid #F2F4F6;
+        }
+
+        .meta-item[style*="background: #3182F6"] {
+            background: #3182F6 !important;
+            color: white !important;
+            border-color: #3182F6 !important;
+        }
+
+        .questions-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .question-btn {
+            background: #F9FAFB;
+            color: #191F28;
+            border: 1px solid #E5E8EB;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 0.938rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .question-btn:hover {
+            background: white;
+            border-color: #3182F6;
+        }
+
+        .question-btn.active {
+            background: #EBF3FF;
+            border-color: #3182F6;
+            color: #3182F6;
+        }
+
+        .arrow {
+            transition: transform 0.2s;
+            font-size: 1rem;
+            color: #ADB5BD;
+        }
+
+        .question-btn.active .arrow {
+            transform: rotate(90deg);
+            color: #3182F6;
+        }
+
+        .answer {
+            display: none;
+            background: white;
+            padding: 20px;
+            margin-top: 8px;
+            border-radius: 12px;
+            line-height: 1.7;
+            color: #4E5968;
+            border: 1px solid #F2F4F6;
+            font-size: 0.938rem;
+        }
+
+        .answer.show {
+            display: block;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .answer p {
+            margin-bottom: 8px;
+        }
+
+        .answer p:last-child {
+            margin-bottom: 0;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 16px;
+            margin: 24px 0;
+        }
+
+        .no-results-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .no-results p {
+            color: #6B7684;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+            margin: 24px 0;
+        }
+
+        .spinner {
+            border: 3px solid #F2F4F6;
+            border-top: 3px solid #3182F6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.625rem;
+            }
+
+            .subtitle {
+                font-size: 0.938rem;
+            }
+            
+            .medicine-name {
+                font-size: 1.125rem;
+            }
+            
+            .medicine-card {
+                padding: 20px;
+            }
+            
+            .symptoms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .symptom-btn {
+                font-size: 0.813rem;
+                padding: 10px 14px;
+            }
+            
+            .page-btn {
+                padding: 8px 16px;
+                font-size: 0.813rem;
+            }
+            
+            .page-info {
+                font-size: 0.813rem;
+                padding: 0 8px;
+            }
+
+            header {
+                padding: 24px 0 20px 0;
+            }
+
+            .search-section {
+                padding: 24px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="search-section">
+        <div class="container">
+            <header>
+                <h1>💊 약 정보 검색</h1>
+                <p class="subtitle">약 이름, 주성분, 효능으로 검색해보세요</p>
+            </header>
+
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <input type="text" id="searchInput" placeholder="예: 타이레놀, 아세트아미노펜, 두통, 감기...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="search-stats" id="searchStats"></div>
+                
+                <!-- 인기 증상 카테고리 -->
+                <div class="popular-symptoms">
+                    <div class="symptoms-title">🔥 많이 찾는 증상</div>
+                    <div class="symptoms-grid">
+                        <button class="symptom-btn" onclick="searchSymptom('두통')">두통</button>
+                        <button class="symptom-btn" onclick="searchSymptom('근육통')">근육통</button>
+                        <button class="symptom-btn" onclick="searchSymptom('관절통')">관절통</button>
+                        <button class="symptom-btn" onclick="searchSymptom('신경통')">신경통</button>
+                        <button class="symptom-btn" onclick="searchSymptom('발열')">발열</button>
+                        <button class="symptom-btn" onclick="searchSymptom('감기')">감기</button>
+                        <button class="symptom-btn" onclick="searchSymptom('소화불량')">소화불량</button>
+                        <button class="symptom-btn" onclick="searchSymptom('습진')">습진</button>
+                        <button class="symptom-btn" onclick="searchSymptom('피부염')">피부염</button>
+                        <button class="symptom-btn" onclick="searchSymptom('알레르기')">알레르기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="results"></div>
+    </div>
+
+    <!-- 약품 데이터 파일 불러오기 -->
+    <script src="medicine-data.js"></script>
+    
+    <script>
+        // MEDICINE_DATA는 medicine-data.js에서 불러옴
+        let medicineData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let searchTimeout = null;
+        
+        const questions = [
+            '이 약의 효능은 무엇입니까?',
+            '이 약은 어떻게 사용합니까?',
+            '이 약을 사용하기 전에 반드시 알아야 할 내용은 무엇입니가?',
+            '이 약의 사용상 주의사항은 무엇입니까?',
+            '이 약을 사용하는 동안 주의해야 할 약 또는 음식은 무엇입니까?',
+            '이 약은 어떤 이상반응이 나타날 수 있습니까?',
+            '이 약은 어떻게 보관해야 합니까?'
+        ];
+
+        // 데이터 초기화
+        function initializeData() {
+            const resultsDiv = document.getElementById('results');
+            
+            if (typeof MEDICINE_DATA === 'undefined') {
+                resultsDiv.innerHTML = '<div class="no-results"><div class="no-results-icon">❌</div><p>데이터 파일을 찾을 수 없습니다</p><p style="font-size: 0.9em; margin-top: 10px;">medicine-data.js 파일이 같은 폴더에 있는지 확인해주세요</p></div>';
+                return;
+            }
+            
+            medicineData = MEDICINE_DATA;
+            resultsDiv.innerHTML = '<div class="no-results"><div class="no-results-icon">🔍</div><p>검색어를 입력해주세요</p></div>';
+            document.getElementById('searchStats').textContent = `총 ${medicineData.length.toLocaleString()}개의 약품 데이터`;
+        }
+
+        // 디바운싱 적용 검색 함수
+        function debouncedSearch(query) {
+            // 이전 타이머 취소
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+            
+            // 300ms 후에 검색 실행
+            searchTimeout = setTimeout(() => {
+                searchMedicine(query);
+            }, 300);
+        }
+
+        function searchMedicine(query) {
+            currentPage = 1; // 검색시 첫 페이지로 리셋
+            
+            if (!query.trim()) {
+                document.getElementById('results').innerHTML = '<div class="no-results"><div class="no-results-icon">🔍</div><p>검색어를 입력해주세요</p></div>';
+                filteredData = [];
+                return;
+            }
+
+            const searchTerm = query.toLowerCase();
+            filteredData = medicineData.filter(med => {
+                // 기본 검색: 품목명, 주성분, 분류명
+                const basicMatch = med['품목명']?.toLowerCase().includes(searchTerm) ||
+                                  med['주성분_x']?.toLowerCase().includes(searchTerm) ||
+                                  med['분류명']?.toLowerCase().includes(searchTerm);
+                
+                // 효능 검색: '이 약의 효능은 무엇입니까?' 컬럼
+                const efficacyText = med['이 약의 효능은 무엇입니까?'] || '';
+                const efficacyMatch = efficacyText.toLowerCase().includes(searchTerm);
+                
+                // 검색 매칭 정보 저장
+                if (basicMatch || efficacyMatch) {
+                    med._matchReason = [];
+                    if (med['품목명']?.toLowerCase().includes(searchTerm)) {
+                        med._matchReason.push('약품명');
+                    }
+                    if (med['주성분_x']?.toLowerCase().includes(searchTerm)) {
+                        med._matchReason.push('주성분');
+                    }
+                    if (med['분류명']?.toLowerCase().includes(searchTerm)) {
+                        med._matchReason.push('분류');
+                    }
+                    if (efficacyMatch) {
+                        med._matchReason.push('효능');
+                    }
+                    return true;
+                }
+                return false;
+            });
+
+            displayResults(query);
+        }
+        
+        // 증상 버튼 클릭 함수
+        function searchSymptom(symptom) {
+            document.getElementById('searchInput').value = symptom;
+            searchMedicine(symptom);
+        }
+
+        function displayResults(query) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (filteredData.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">😢</div>
+                        <p>"${query}"에 대한 검색 결과가 없습니다</p>
+                        <p style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">다른 검색어를 시도해보세요</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 페이지네이션 계산
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentData = filteredData.slice(startIndex, endIndex);
+
+            // 결과 표시
+            const cardsHTML = currentData.map((med, index) => {
+                const globalIndex = startIndex + index;
+                return `
+                <div class="medicine-card">
+                    <div class="medicine-header">
+                        <div class="medicine-name">${med['품목명'] || '정보 없음'}</div>
+                        <div class="medicine-meta">
+                            <span class="meta-item">📋 ${med['분류명'] || '분류 정보 없음'}</span>
+                            <span class="meta-item">💊 ${med['전문일반구분'] || '구분 정보 없음'}</span>
+                            ${med._matchReason ? `<span class="meta-item" style="background: #3182F6; color: white; border-color: #3182F6;">🔍 ${med._matchReason.join(', ')} 매칭</span>` : ''}
+                            ${med['주성분_x'] ? `<span class="meta-item">🧪 ${med['주성분_x'].substring(0, 50)}${med['주성분_x'].length > 50 ? '...' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="questions-grid">
+                        ${questions.map((q, qIndex) => `
+                            <div>
+                                <button class="question-btn" onclick="toggleAnswer(${globalIndex}, ${qIndex})">
+                                    <span>${q}</span>
+                                    <span class="arrow">▶</span>
+                                </button>
+                                <div class="answer" id="answer-${globalIndex}-${qIndex}">
+                                    ${formatAnswer(med[q])}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `}).join('');
+
+            // 페이지네이션 버튼
+            const paginationHTML = totalPages > 1 ? `
+                <div class="pagination">
+                    <button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                        ◀ 이전
+                    </button>
+                    <span class="page-info">${currentPage} / ${totalPages} 페이지</span>
+                    <button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                        다음 ▶
+                    </button>
+                </div>
+            ` : '';
+
+            resultsDiv.innerHTML = cardsHTML + paginationHTML;
+
+            // 검색 결과 통계
+            document.getElementById('searchStats').textContent = `검색 결과: ${filteredData.length.toLocaleString()}개 (페이지당 ${itemsPerPage}개씩 표시)`;
+            
+            // 결과 상단으로 스크롤
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            displayResults(document.getElementById('searchInput').value);
+        }
+
+        function formatAnswer(text) {
+            if (!text || text === '-' || text.trim() === '') {
+                return '<p style="color: #999;">정보가 제공되지 않습니다.</p>';
+            }
+            
+            // '이약은'과 '에사용합니다' 제거
+            text = text.replace(/^이약은\|?/i, '').replace(/에사용합니다\.?$/i, '');
+            
+            // |로 구분하되, 괄호 안의 |는 무시
+            const items = splitByPipeExceptInParentheses(text);
+            
+            // 각 항목에 띄어쓰기 개선 적용
+            const formattedItems = items.map(item => {
+                return improveSpacing(item.trim());
+            }).filter(item => item);
+            
+            return formattedItems.map(item => `<p>• ${item}</p>`).join('');
+        }
+
+        // 괄호 안의 |는 무시하고 분리하는 함수
+        function splitByPipeExceptInParentheses(text) {
+            const result = [];
+            let current = '';
+            let parenthesesDepth = 0;
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                
+                if (char === '(') {
+                    parenthesesDepth++;
+                    current += char;
+                } else if (char === ')') {
+                    parenthesesDepth--;
+                    current += char;
+                } else if (char === '|' && parenthesesDepth === 0) {
+                    if (current.trim()) {
+                        result.push(current.trim());
+                    }
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            if (current.trim()) {
+                result.push(current.trim());
+            }
+            
+            return result;
+        }
+
+        // 띄어쓰기 개선 함수
+        function improveSpacing(text) {
+            // 한글과 영어/숫자 사이에 공백 추가
+            text = text.replace(/([가-힣])([A-Za-z0-9])/g, '$1 $2');
+            text = text.replace(/([A-Za-z0-9])([가-힣])/g, '$1 $2');
+            
+            // 괄호 앞뒤 공백
+            text = text.replace(/([가-힣])\(/g, '$1 (');
+            text = text.replace(/\)([가-힣])/g, ') $1');
+            
+            // 쉼표, 마침표 뒤 공백
+            text = text.replace(/,([가-힣A-Za-z])/g, ', $1');
+            text = text.replace(/\.([가-힣A-Za-z])/g, '. $1');
+            
+            // 조사 뒤 띄어쓰기 (와, 을, 를, 에서, 의, 에, 는, 은, 이, 가, 로, 으로, 과)
+            text = text.replace(/([가-힣])와([가-힣])/g, '$1와 $2');
+            text = text.replace(/([가-힣])과([가-힣])/g, '$1과 $2');
+            text = text.replace(/([가-힣])을([가-힣])/g, '$1을 $2');
+            text = text.replace(/([가-힣])를([가-힣])/g, '$1를 $2');
+            text = text.replace(/([가-힣])에서([가-힣])/g, '$1에서 $2');
+            text = text.replace(/([가-힣])의([가-힣])/g, '$1의 $2');
+            text = text.replace(/([가-힣])에([가-힣])/g, '$1에 $2');
+            text = text.replace(/([가-힣])는([가-힣])/g, '$1는 $2');
+            text = text.replace(/([가-힣])은([가-힣])/g, '$1은 $2');
+            text = text.replace(/([가-힣])이([가-힣])/g, '$1이 $2');
+            text = text.replace(/([가-힣])가([가-힣])/g, '$1가 $2');
+            text = text.replace(/([가-힣])로([가-힣])/g, '$1로 $2');
+            text = text.replace(/([가-힣])으로([가-힣])/g, '$1으로 $2');
+            text = text.replace(/([가-힣])도([가-힣])/g, '$1도 $2');
+            text = text.replace(/([가-힣])만([가-힣])/g, '$1만 $2');
+            text = text.replace(/([가-힣])부터([가-힣])/g, '$1부터 $2');
+            text = text.replace(/([가-힣])까지([가-힣])/g, '$1까지 $2');
+            
+            // 중복 공백 제거
+            text = text.replace(/\s+/g, ' ').trim();
+            
+            // 특정 의학 용어 띄어쓰기
+            text = text.replace(/임부또는/g, '임부 또는 ');
+            text = text.replace(/임신하고있을가능성이있는/g, '임신하고 있을 가능성이 있는 ');
+            text = text.replace(/여성및수유부/g, '여성 및 수유부');
+            text = text.replace(/복용하지마십시오/g, '복용하지 마십시오');
+            text = text.replace(/사용하지마십시오/g, '사용하지 마십시오');
+            text = text.replace(/상의하십시오/g, '상의하십시오');
+            text = text.replace(/잘지키십시오/g, '잘 지키십시오');
+            text = text.replace(/투여할경우/g, '투여할 경우 ');
+            text = text.replace(/보호자의지도감독하에/g, '보호자의 지도감독하에 ');
+            text = text.replace(/복용을즉각중지하고/g, '복용을 즉각 중지하고 ');
+            text = text.replace(/사용을즉각중지하고/g, '사용을 즉각 중지하고 ');
+            text = text.replace(/함께복용/g, '함께 복용');
+            text = text.replace(/함께사용/g, '함께 사용');
+            text = text.replace(/나타나는경우/g, '나타나는 경우 ');
+            text = text.replace(/과민증환자/g, '과민증 환자');
+            text = text.replace(/알레르기/g, '알레르기 ');
+            
+            // '의사' 관련 띄어쓰기 제거 (다시 붙이기)
+            text = text.replace(/의사 또는 약사와/g, '의사또는약사와');
+            text = text.replace(/의사 또는 약사/g, '의사또는약사');
+            
+            return text;
+        }
+
+        function toggleAnswer(medIndex, qIndex) {
+            const answerId = `answer-${medIndex}-${qIndex}`;
+            const answer = document.getElementById(answerId);
+            const btn = answer.previousElementSibling;
+            
+            // 모든 답변 닫기
+            document.querySelectorAll('.answer').forEach(a => {
+                if (a.id !== answerId) {
+                    a.classList.remove('show');
+                    a.previousElementSibling.classList.remove('active');
+                }
+            });
+            
+            // 현재 답변 토글
+            answer.classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+
+        // 검색 이벤트 (디바운싱 적용)
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            debouncedSearch(e.target.value);
+        });
+
+        // 엔터키 검색 (즉시 실행)
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                // 디바운싱 타이머 취소하고 즉시 검색
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                searchMedicine(e.target.value);
+            }
+        });
+
+        // 페이지 로드시 데이터 초기화
+        window.addEventListener('DOMContentLoaded', initializeData);
+    </script>
+</body>
+</html>
